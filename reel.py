@@ -49,7 +49,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 def post():
     import requests
-    api = "https://graph.instagram.com/v25.0"
+    api = "https://graph.facebook.com/v25.0"
     token, uid = os.environ["IG_ACCESS_TOKEN"], os.environ["IG_USER_ID"]
     def call(method, path, **p):
         r = requests.request(method, f"{api}/{path}", params=p, headers={"Authorization": f"Bearer {token}"}, timeout=60)
