@@ -10,5 +10,7 @@ jobs:
       - run: python story.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
       - uses: actions/upload-artifact@v4
         with: {name: story, path: "story_*.mp4", if-no-files-found: error}
