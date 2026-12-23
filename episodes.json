@@ -1,0 +1,44 @@
+[
+ {
+  "title": "The SIM-less Ring",
+  "summary": "Meera and Arun are startled when their grandfather's old, SIM-less phone suddenly rings in their empty room.",
+  "lines": [
+   {
+    "speaker": "Arun",
+    "caption": "Sim-e illa, phone eppadi adikkudhu?",
+    "tamil": "சிம்மே இல்ல, போன் எப்படி அடிக்குது?",
+    "mood": "surprised",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Oru vela bhootham phone panudho?",
+    "tamil": "ஒருவேளை பூதம் போன் பண்ணுதோ?",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Voice",
+    "caption": "Pinnadi kadhava thirainga, pillerai theduga.",
+    "tamil": "பின்னாடி கதவைத் திறுங்க, பிள்ளையைத் தேடுங்க.",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Arun",
+    "caption": "Yaru saami adhu, bayamuruthura?",
+    "tamil": "யாரு சாமி அது, பயமுறுத்துறா?",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Kadhava thirandhu parpom vaa!",
+    "tamil": "கதவைத் திறந்து பார்ப்போம் வா!",
+    "mood": "normal",
+    "effect": ""
+   }
+  ],
+  "episode": 1
+ }
+]
