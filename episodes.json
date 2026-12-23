@@ -40,5 +40,47 @@
    }
   ],
   "episode": 1
+ },
+ {
+  "title": "The Talking Dial",
+  "summary": "Meera answers the mysterious phone while Arun panics, and the voice reveals a hidden family treasure.",
+  "lines": [
+   {
+    "speaker": "Arun",
+    "caption": "Sim illaama epdi ring varum?",
+    "tamil": "சிம் இல்லாம எப்படி ரிங் வரும்?",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Pedhamaadha, naan phone-ah edukkuren.",
+    "tamil": "பெதமாாத, நான் போனை எடுக்கிறேன்.",
+    "mood": "normal",
+    "effect": ""
+   },
+   {
+    "speaker": "Voice",
+    "caption": "Thatha-oda petti-kulla oru pudhir irukku.",
+    "tamil": "தாத்தாவோட பெட்டிக்குள்ள ஒரு புதிர் இருக்கு.",
+    "mood": "surprised",
+    "effect": ""
+   },
+   {
+    "speaker": "Arun",
+    "caption": "Adhey enna pudhir, sollunga saami?",
+    "tamil": "அதே என்ன புதிர், சொல்லுங்க சாமி?",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Pinnal kathavu thirakkudhu paaru!",
+    "tamil": "பின்னால் கதவு திறக்குது பாரு!",
+    "mood": "surprised",
+    "effect": "door"
+   }
+  ],
+  "episode": 2
  }
 ]
