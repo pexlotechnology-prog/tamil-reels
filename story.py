@@ -1,4 +1,4 @@
-import array, asyncio, base64, io, math, os, random, subprocess, wave
+import array, asyncio, base64, io, math, os, random, subprocess, time, wave
 import requests
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 W, H, FPS, SR = 720, 1280, 24, 24000
@@ -6,11 +6,11 @@ CAST = {"Meera": ((230,80,140), "Kore", "ta-IN-PallaviNeural", "+0Hz"),
         "Arun": ((60,150,230), "Puck", "ta-IN-ValluvarNeural", "+25Hz"),
         "Voice": ((70,70,80), "Charon", "ta-IN-ValluvarNeural", "-35Hz")}
 # speaker, Tanglish caption, Tamil script for the voice
-LINES = [("Meera", "Ele Arun! Thatha-voda pazhaya phone adikku le.", "ஏலே அருண்! தாத்தாவோட பழைய போன் அடிக்கு லே."),
- ("Arun", "Yakka, adhula SIM card-e illa la!", "யக்கா, அதுல சிம் கார்டே இல்ல லா!"),
- ("Meera", "Hello... yaaru pesuthiya?", "ஹலோ... யாரு பேசுதிய?"),
- ("Voice", "Meera... back door-a mattum thorakkaadha.", "மீரா... பின் கதவ மட்டும் தொறக்காத."),
- ("Arun", "Yakka... back door already thoranthu thaan kedakku.", "யக்கா... பின் கதவு ஏற்கனவே தொறந்து தான் கெடக்கு.")]
+LINES = [("Meera", "Ele Arun! Thatha-voda pazhaya phone adikku le.", "ஏலே அருண்! தாத்தாவோட பழைய போன் அடிக்கு லே.", "surprised", ""),
+ ("Arun", "Yakka, adhula SIM card-e illa la!", "யக்கா, அதுல சிம் கார்டே இல்ல லா!", "surprised", ""),
+ ("Meera", "Hello... yaaru pesuthiya?", "ஹலோ... யாரு பேசுதிய?", "normal", ""),
+ ("Voice", "Meera... back door-a mattum thorakkaadha.", "மீரா... பின் கதவ மட்டும் தொறக்காத.", "scared", "thunder"),
+ ("Arun", "Yakka... back door already thoranthu thaan kedakku.", "யக்கா... பின் கதவு ஏற்கனவே தொறந்து தான் கெடக்கு.", "scared", "eyes")]
 API = "https://generativelanguage.googleapis.com/v1beta/"
 KEY = {"x-goog-api-key": os.getenv("GEMINI_API_KEY", "")}
 
@@ -22,7 +22,11 @@ def gemini(text, who):
     model = sorted([m["name"] for m in models if "tts" in m["name"] and "flash" in m["name"]])[-1]
     body = {"contents": [{"parts": [{"text": "Say in a natural Tirunelveli Tamil accent, with emotion: " + text}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": CAST[who][1]}}}}}
-    r = requests.post(f"{API}{model}:generateContent", headers=KEY, json=body, timeout=120)
+    for attempt in range(3):
+        r = requests.post(f"{API}{model}:generateContent", headers=KEY, json=body, timeout=120)
+        if r.status_code != 429 or attempt == 2:
+            break
+        time.sleep(35)  # free tier: too many requests in one minute
     r.raise_for_status()
     return samples(base64.b64decode(r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]))
 
@@ -233,22 +237,26 @@ def caption(img, who, words, shown, age, big, small):
             x += d.textlength(words[j], font=big) + space
 
 def render(voice, name):
-    clips = [(None, "", ring())] + [(w, c, voice(t, w)) for w, c, t in LINES]
+    clips = [(None, "", ring(), "surprised", "")] + [(w, c, voice(t, w), mood, fx) for w, c, t, mood, fx in LINES]
+    pickup = next((k for k, clip in enumerate(clips) if clip[0] == "Voice"), 3) - 1  # Meera lifts the phone
     big, small = [ImageFont.truetype("DejaVuSans-Bold.ttf", s) for s in (44, 30)]
     ff = subprocess.Popen(["ffmpeg","-y","-v","error","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r",str(FPS),"-i","-","-c:v","libx264","-crf","19","-pix_fmt","yuv420p","silent.mp4"], stdin=subprocess.PIPE)
     audio, step, frame = array.array("h"), SR // FPS, 0
     painted = ai_background()
     scene, cam = painted or background(), [360.0, 700.0, 1.0]
     mouth = {"Meera": 0.0, "Arun": 0.0}
-    for n, (who, cap, pcm) in enumerate(clips):
+    opened, dark = 0.04, False
+    for n, (who, cap, pcm, mood_now, fx) in enumerate(clips):
+        door_from = opened
+        dark = dark or fx != "" and who is not None
         spoken = len(pcm) / step
         pcm.extend([0] * (step - len(pcm) % step + step * 6))
         total = len(pcm) // step
         louds = [sum(map(abs, pcm[i*step:(i+1)*step])) / step for i in range(total)]
         peak = max(sorted(louds)[int(total*0.9)], 1)
         # effects go in after louds, so they do not move the mouths
-        if n == 4: mix(pcm, noise(2.0, 0.02, 30000, lambda x: (1-x)**2))  # thunder
-        if n == 5: mix(pcm, creak())
+        if fx == "thunder": mix(pcm, noise(2.0, 0.02, 30000, lambda x: (1-x)**2))  # thunder
+        if fx in ("door", "eyes"): mix(pcm, creak())
         audio.extend(pcm)
         for i in range(total):
             t, age, prog = frame / FPS, i / FPS, i / total
@@ -257,8 +265,9 @@ def render(voice, name):
             for sx, sy, k in ([] if painted else STARS):
                 a = int(130 + 120*math.sin(t*2 + k))
                 p.oval((sx-2, sy-2, sx+2, sy+2), (255, 255, 255, a))
-            opened = 0.04 if n < 4 else 0.04 + 0.3*ease(prog) if n == 4 else 0.34 + 0.55*ease(prog*1.6)
-            door(p, opened, ease(prog*2 - 0.9) if n == 5 else 0)
+            if fx in ("door", "eyes"):
+                opened = door_from + (0.89 - door_from)*ease(prog*1.6)
+            door(p, opened, ease(prog*2 - 0.9) if fx == "eyes" else 0)
             glow = 1 + 0.12*math.sin(t*11) + 0.08*math.sin(t*23)
             for r in (150, 110, 70):
                 p.oval((95-r*glow, 560-r*glow, 95+r*glow, 560+r*glow), (255, 170, 60, 16))
@@ -267,7 +276,7 @@ def render(voice, name):
             for k in range(25):  # floating dust
                 dx, dy = (k*137 + t*9) % W, 900 - (k*89 + t*(14 + k % 7)) % 600
                 p.oval((dx-2, dy-2, dx+2, dy+2), (255, 235, 190, 70))
-            holding = n >= 3
+            holding = n >= pickup
             if not holding:
                 p.box((322, 960, 398, 976), (150, 100, 60), 6)
                 for lx in (330, 390):
@@ -284,20 +293,20 @@ def render(voice, name):
                 talk = who == who2
                 target = min(1.0, louds[i] / peak) if talk else 0
                 mouth[who2] += (target - mouth[who2]) * 0.65
-                mood = "scared" if n >= 4 else "surprised" if n <= 1 else "normal"
+                mood = mood_now
                 toward = 1 if who2 == "Meera" else -1
                 look = toward
-                if n == 4 and prog > 0.6: look = 0
-                if n == 5 and prog > 0.45: look = toward  # both turn to the door
+                if fx == "thunder" and prog > 0.6: look = 0
+                if fx in ("door", "eyes") and prog > 0.45: look = toward  # both turn to the door
                 offset = -toward * 330 * (1 - enter)
                 person(p, home + offset, who2, t, mouth[who2], mood, look, talk, enter < 1, holding and who2 == "Meera")
-            if n >= 4:
-                p.box((0, 0, W, H), (10, 0, 40, int(70 * (ease(prog*3) if n == 4 else 1))))
-            if n == 4 and (age < 0.1 or 0.22 < age < 0.3):  # lightning
+            if dark:
+                p.box((0, 0, W, H), (10, 0, 40, 70))
+            if fx == "thunder" and (age < 0.1 or 0.22 < age < 0.3):  # lightning
                 p.box((0, 0, W, H), (215, 225, 255, 160))
             # camera: glide towards whoever matters
             goal = {None: (360, 760, 1.05), "Meera": (275, 700, 1.3), "Arun": (445, 700, 1.3), "Voice": (265, 630, 1.6)}[who]
-            if n == 5 and prog > 0.62: goal = (360, 690, 1.45)
+            if fx in ("door", "eyes") and prog > 0.62: goal = (360, 690, 1.45)
             for k in range(3):
                 cam[k] += (goal[k] - cam[k]) * 0.11
             z = cam[2] + 0.04*prog
@@ -321,8 +330,9 @@ def render(voice, name):
         f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes(audio.tobytes())
     subprocess.run(["ffmpeg","-y","-v","error","-i","silent.mp4","-i","a.wav","-c:v","copy","-c:a","aac","-af","loudnorm","-ar","48000","-shortest",name], check=True)
 
-for voice, name in ((gemini, "story_gemini.mp4"), (edge, "story_edge.mp4")):
-    try:
-        render(voice, name)
-    except Exception as e:
-        print(name, "failed:", e)
+if __name__ == "__main__":
+    for voice, name in ((gemini, "story_gemini.mp4"), (edge, "story_edge.mp4")):
+        try:
+            render(voice, name)
+        except Exception as e:
+            print(name, "failed:", e)
