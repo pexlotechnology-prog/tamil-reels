@@ -82,5 +82,47 @@
    }
   ],
   "episode": 2
+ },
+ {
+  "title": "The Backdoor Secret",
+  "summary": "The mysterious voice gives a cryptic clue about the family treasure near the old back door.",
+  "lines": [
+   {
+    "speaker": "Meera",
+    "caption": "Phoneila enna sonnan? Purinjatha unakku?",
+    "tamil": "போன்ல என்ன சொன்னான்? புரிஞ்சதா உனக்கு?",
+    "mood": "surprised",
+    "effect": ""
+   },
+   {
+    "speaker": "Arun",
+    "caption": "Avan solla sonnadhu pinnanggarai kathavu pathi thaan!",
+    "tamil": "அவன் சொல்ல சொன்னது பின்னங்கரை கதவு பத்தி தான்!",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Voice",
+    "caption": "Moolai kilakkil pootti irukkum paathu!",
+    "tamil": "மூலை கிழக்கில் பூட்டி இருக்கும் பாத்து!",
+    "mood": "normal",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Pinnanggarai kathavai thirandha udane enna irukku?",
+    "tamil": "பின்னங்கரை கதவை திறந்த உடனே என்ன இருக்கு?",
+    "mood": "surprised",
+    "effect": ""
+   },
+   {
+    "speaker": "Arun",
+    "caption": "Ayyo, kathavu thaan thirakkudhey, yaaro varangga!",
+    "tamil": "ஐயோ, கதவு தான் திறக்குதே, யாரோ வராங்க!",
+    "mood": "scared",
+    "effect": "door"
+   }
+  ],
+  "episode": 3
  }
 ]
