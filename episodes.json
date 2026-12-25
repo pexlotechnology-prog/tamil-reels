@@ -124,5 +124,47 @@
    }
   ],
   "episode": 3
+ },
+ {
+  "title": "Episode 4: The Iron Ring",
+  "summary": "Meera answers the ringing SIM-less phone again, and the mysterious voice tells them to dig near the iron ring by the back door.",
+  "lines": [
+   {
+    "speaker": "Arun",
+    "caption": "Ayyo, again that SIM-less phone is ringing!",
+    "tamil": "ஐயோ, மறுபடியும் சிம் இல்லாத போன் அடிக்குது!",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Shut up Arun, let me attend this.",
+    "tamil": "அருண் சும்மா இரு, நான் அட்டென் பண்றேன்.",
+    "mood": "normal",
+    "effect": ""
+   },
+   {
+    "speaker": "Voice",
+    "caption": "Dig near the iron ring at the back door.",
+    "tamil": "பின்வாசல் இரும்பு வளையத்தருகே தோண்டுங்கள்.",
+    "mood": "surprised",
+    "effect": ""
+   },
+   {
+    "speaker": "Arun",
+    "caption": "Iron ring? Which ring? Enna solran?",
+    "tamil": "இரும்பு வளையமா? எந்த வளையம்? என்ன சொல்றான்?",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Look! The back door is opening by itself!",
+    "tamil": "அடேய் பாரு! பின்வாசல் கதவு தனியா திறக்குது!",
+    "mood": "surprised",
+    "effect": "door"
+   }
+  ],
+  "episode": 4
  }
 ]
