@@ -166,5 +166,47 @@
    }
   ],
   "episode": 4
+ },
+ {
+  "title": "Episode 5: The Loose Stone",
+  "summary": "Meera picks up the SIM-less phone again, and the Voice gives them a new clue about a loose stone near the iron ring, just as someone knocks.",
+  "lines": [
+   {
+    "speaker": "Arun",
+    "caption": "Ayyo, again that phone! Don't pick it!",
+    "tamil": "ஐயோ, மறுபடியும் அந்த போன்! எடுக்காத மீரா!",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Shh, let me hear what it says.",
+    "tamil": "சும்மா இருடா, என்ன சொல்லுதுன்னு கேக்கட்டும்.",
+    "mood": "normal",
+    "effect": ""
+   },
+   {
+    "speaker": "Voice",
+    "caption": "Lift the stone beside the iron ring now.",
+    "tamil": "இரும்பு வளையத்திற்கு பக்கத்துல இருக்கிற கல்லை தூக்குங்க.",
+    "mood": "normal",
+    "effect": ""
+   },
+   {
+    "speaker": "Arun",
+    "caption": "Look, the back door is opening by itself!",
+    "tamil": "அடப்பாவியே, கதவு நானாவே திறக்குதே!",
+    "mood": "surprised",
+    "effect": "door"
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Who is standing outside the door?",
+    "tamil": "வெளியே யார் நிக்கிறது அந்த இருட்டுல?",
+    "mood": "scared",
+    "effect": ""
+   }
+  ],
+  "episode": 5
  }
 ]
