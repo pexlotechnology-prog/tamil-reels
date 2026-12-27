@@ -1,5 +1,5 @@
 """Write the next episode with free Gemini, then animate it into reel.mp4."""
-import asyncio, json, os, re, subprocess, sys, time
+import array, asyncio, json, os, re, subprocess, sys, time
 import requests
 import story
 
@@ -11,6 +11,11 @@ SERIES = {
     "comedy": ("laugh-out-loud sister and brother comedy where a prank caller causes funny misunderstandings", (255, 215, 170)),
     "treasure": ("treasure hunt adventure where the caller gives riddles about the grandfather's hidden box", (185, 255, 200)),
 }
+
+class Tight(array.array):
+    """story.render adds a quarter second of silence after each line. This keeps only a little of it."""
+    def extend(self, items):
+        super().extend(items[:max(0, len(items) - story.SR // story.FPS * 5)])
 
 def speak(text, who):
     """One Edge voice per character, a little faster, with the silence around each line cut off."""
@@ -29,9 +34,9 @@ def speak(text, who):
     pcm = story.samples(raw)
     loud = [i for i, v in enumerate(pcm) if abs(v) > 300]
     if not loud:
-        return pcm
-    # keep a small margin so words are not clipped
-    return pcm[max(0, loud[0] - story.SR // 20):loud[-1] + story.SR // 8]
+        return Tight("h", pcm)
+    # keep a very small margin so words are not clipped
+    return Tight("h", pcm[max(0, loud[0] - story.SR // 50):loud[-1] + story.SR // 20])
 
 def writer_model():
     r = requests.get(story.API + "models?pageSize=200", headers=story.KEY, timeout=60)
