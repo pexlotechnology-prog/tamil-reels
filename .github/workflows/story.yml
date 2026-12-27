@@ -1,5 +1,14 @@
 name: Story test
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      post: {type: boolean, default: false, description: Post to Instagram}
+  # After a good test post, remove the # from the next two lines.
+  # schedule:
+  #   - cron: "30 13 * * *"   # 7 PM India time
+permissions:
+  contents: write
+concurrency: story
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -7,10 +16,30 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: pip install edge-tts requests pillow
-      - run: python story.py
+      - run: python auto.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
       - uses: actions/upload-artifact@v4
-        with: {name: story, path: "story_*.mp4", if-no-files-found: error}
+        with: {name: story, path: reel.mp4, if-no-files-found: error}
+      - name: Host video
+        if: github.event_name == 'schedule' || inputs.post
+        run: |
+          mkdir /tmp/m && cp reel.mp4 /tmp/m/ && cd /tmp/m
+          git init -q -b media && git add .
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm reel
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" media
+      - name: Post
+        if: github.event_name == 'schedule' || inputs.post
+        run: python reel.py post
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          VIDEO_URL: https://raw.githubusercontent.com/${{ github.repository }}/media/reel.mp4?run=story${{ github.run_number }}
+      - name: Remember the episode
+        if: github.event_name == 'schedule' || inputs.post
+        run: |
+          git add episodes.json
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Save episode"
+          git pull -q --rebase && git push -q
