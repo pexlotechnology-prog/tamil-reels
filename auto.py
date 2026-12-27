@@ -1,5 +1,5 @@
 """Write the next episode with free Gemini, then animate it into reel.mp4."""
-import base64, json, os, re, sys, time
+import asyncio, json, os, re, subprocess, sys, time
 import requests
 import story
 
@@ -13,19 +13,25 @@ SERIES = {
 }
 
 def speak(text, who):
-    """Gemini voice. Only the line is sent, so no instruction gets read aloud."""
-    r = requests.get(story.API + "models?pageSize=200", headers=story.KEY, timeout=60)
-    r.raise_for_status()
-    model = sorted(m["name"] for m in r.json()["models"] if "tts" in m["name"] and "flash" in m["name"])[-1]
-    body = {"contents": [{"parts": [{"text": text}]}],
-            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": story.CAST[who][1]}}}}}
+    """One Edge voice per character, a little faster, with the silence around each line cut off."""
+    import edge_tts
+    voice, pitch = story.CAST[who][2], story.CAST[who][3]
     for attempt in range(3):
-        r = requests.post(f"{story.API}{model}:generateContent", headers=story.KEY, json=body, timeout=120)
-        if r.status_code != 429 or attempt == 2:
+        try:
+            asyncio.run(edge_tts.Communicate(text, voice, rate="+12%", pitch=pitch).save("v.mp3"))
             break
-        time.sleep(35)
-    r.raise_for_status()
-    return story.samples(base64.b64decode(r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]))
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(5)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", "v.mp3", "-f", "s16le", "-ac", "1", "-ar", str(story.SR), "-"],
+                         capture_output=True, check=True).stdout
+    pcm = story.samples(raw)
+    loud = [i for i, v in enumerate(pcm) if abs(v) > 300]
+    if not loud:
+        return pcm
+    # keep a small margin so words are not clipped
+    return pcm[max(0, loud[0] - story.SR // 20):loud[-1] + story.SR // 8]
 
 def writer_model():
     r = requests.get(story.API + "models?pageSize=200", headers=story.KEY, timeout=60)
@@ -44,6 +50,7 @@ Story so far:
 
 Write episode {len(past)+1}. It continues from the last one. The first line must hook the viewer, something surprising happens in the middle,
 and it ends on a twist that makes people want the next part. The phone has just rung. The only set is one room with a back door.
+Write natural spoken dialogue that flows from line to line, without dots or long pauses.
 Reply with JSON only:
 {{"title": "...", "summary": "one or two English sentences of what happened",
 "lines": [{{"speaker": "Meera|Arun|Voice", "caption": "Tanglish in English letters, max 10 words",
@@ -86,11 +93,7 @@ def main():
     story.noise = lambda *a: []
     drawn, tint = story.background, SERIES[series][1]
     story.background = lambda: story.Image.merge("RGB", [c.point(lambda v, k=k: v * k // 255) for c, k in zip(drawn().split(), tint)])
-    try:
-        story.render(speak, "reel.mp4")
-    except Exception as e:
-        print("Gemini voice failed, using Edge voices:", e)
-        story.render(story.edge, "reel.mp4")
+    story.render(speak, "reel.mp4")
     # saved only after the video exists, so a failed run does not skip an episode
     json.dump(saved + [ep], open(HISTORY, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open("caption.txt", "w", encoding="utf-8").write(f"{ep['title']} | Episode {ep['episode']} 📞\n#tamil #tamilstory #tamilreels")
