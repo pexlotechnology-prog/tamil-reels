@@ -1,10 +1,31 @@
 """Write the next episode with free Gemini, then animate it into reel.mp4."""
-import json, os, re, sys, time
+import base64, json, os, re, sys, time
 import requests
 import story
 
 HISTORY = "episodes.json"
 MOODS, EFFECTS = ("normal", "surprised", "scared"), ("", "thunder", "door", "eyes")
+# name: (kind of story, colour tint of the room)
+SERIES = {
+    "mystery": ("mystery-comedy with clues and a shocking cliffhanger", (255, 255, 255)),
+    "comedy": ("laugh-out-loud sister and brother comedy where a prank caller causes funny misunderstandings", (255, 215, 170)),
+    "treasure": ("treasure hunt adventure where the caller gives riddles about the grandfather's hidden box", (185, 255, 200)),
+}
+
+def speak(text, who):
+    """Gemini voice. Only the line is sent, so no instruction gets read aloud."""
+    r = requests.get(story.API + "models?pageSize=200", headers=story.KEY, timeout=60)
+    r.raise_for_status()
+    model = sorted(m["name"] for m in r.json()["models"] if "tts" in m["name"] and "flash" in m["name"])[-1]
+    body = {"contents": [{"parts": [{"text": text}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": story.CAST[who][1]}}}}}
+    for attempt in range(3):
+        r = requests.post(f"{story.API}{model}:generateContent", headers=story.KEY, json=body, timeout=120)
+        if r.status_code != 429 or attempt == 2:
+            break
+        time.sleep(35)
+    r.raise_for_status()
+    return story.samples(base64.b64decode(r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]))
 
 def writer_model():
     r = requests.get(story.API + "models?pageSize=200", headers=story.KEY, timeout=60)
@@ -14,15 +35,15 @@ def writer_model():
         sys.exit("No Flash-Lite model found for this key")
     return max(found, key=lambda n: float(n.split("-")[1]))
 
-def prompt(past):
+def prompt(series, past):
     before = "\n".join(f"Episode {e['episode']}: {e['title']}. {e['summary']}" for e in past[-8:]) or "None yet."
-    return f"""You write a Tamil mystery-comedy serial for short reels, family friendly, Tirunelveli slang.
-Characters: Meera (brave elder sister), Arun (funny younger brother), Voice (mysterious caller on their grandfather's old phone, which has no SIM).
+    return f"""You write a Tamil serial for short reels: a {SERIES[series][0]}. Family friendly, Tirunelveli slang.
+Characters: Meera (brave elder sister), Arun (funny younger brother), Voice (caller on their grandfather's old phone, which has no SIM).
 Story so far:
 {before}
 
-Write episode {len(past)+1}. It continues from the last one, adds a new clue and ends on a cliffhanger. The phone has just rung.
-The only set is one room with a back door.
+Write episode {len(past)+1}. It continues from the last one. The first line must hook the viewer, something surprising happens in the middle,
+and it ends on a twist that makes people want the next part. The phone has just rung. The only set is one room with a back door.
 Reply with JSON only:
 {{"title": "...", "summary": "one or two English sentences of what happened",
 "lines": [{{"speaker": "Meera|Arun|Voice", "caption": "Tanglish in English letters, max 10 words",
@@ -39,9 +60,9 @@ def check(ep):
     assert any(l["speaker"] == "Voice" for l in lines), "no Voice line"
     return ep
 
-def write(past):
+def write(series, past):
     model = writer_model()
-    body = {"contents": [{"parts": [{"text": prompt(past)}]}], "generationConfig": {"responseMimeType": "application/json"}}
+    body = {"contents": [{"parts": [{"text": prompt(series, past)}]}], "generationConfig": {"responseMimeType": "application/json"}}
     for attempt in range(3):
         try:
             r = requests.post(f"{story.API}{model}:generateContent", headers=story.KEY, json=body, timeout=120)
@@ -53,17 +74,25 @@ def write(past):
     sys.exit("Could not write an episode")
 
 def main():
-    past = json.load(open(HISTORY, encoding="utf-8")) if os.path.exists(HISTORY) else []
-    ep = write(past)
-    ep["episode"] = len(past) + 1
+    saved = json.load(open(HISTORY, encoding="utf-8")) if os.path.exists(HISTORY) else []
+    # the story lines take turns: pick the one with the fewest episodes
+    series = min(SERIES, key=lambda s: sum(e.get("series", "mystery") == s for e in saved))
+    past = [e for e in saved if e.get("series", "mystery") == series]
+    ep = write(series, past)
+    ep["episode"], ep["series"] = len(past) + 1, series
     story.LINES = [(l["speaker"], l["caption"], l["tamil"], l["mood"], l["effect"]) for l in ep["lines"]]
+    # the creak and thunder noises sounded like screeching, so they are off
+    story.creak = lambda: []
+    story.noise = lambda *a: []
+    drawn, tint = story.background, SERIES[series][1]
+    story.background = lambda: story.Image.merge("RGB", [c.point(lambda v, k=k: v * k // 255) for c, k in zip(drawn().split(), tint)])
     try:
-        story.render(story.gemini, "reel.mp4")
+        story.render(speak, "reel.mp4")
     except Exception as e:
         print("Gemini voice failed, using Edge voices:", e)
         story.render(story.edge, "reel.mp4")
     # saved only after the video exists, so a failed run does not skip an episode
-    json.dump(past + [ep], open(HISTORY, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(saved + [ep], open(HISTORY, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open("caption.txt", "w", encoding="utf-8").write(f"{ep['title']} | Episode {ep['episode']} 📞\n#tamil #tamilstory #tamilreels")
 
 if __name__ == "__main__":
