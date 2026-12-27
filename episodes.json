@@ -208,5 +208,47 @@
    }
   ],
   "episode": 5
+ },
+ {
+  "title": "Episode 6: The Dusty Box",
+  "summary": "Meera answers the ringing phone to get the final clue, while Arun lifts the loose stone to find a hidden box.",
+  "lines": [
+   {
+    "speaker": "Meera",
+    "caption": "Phone pesuthu, loosu mathiri kathatha!",
+    "tamil": "போன் பேசுது, லூசு மாதிரி கத்தாத!",
+    "mood": "surprised",
+    "effect": ""
+   },
+   {
+    "speaker": "Voice",
+    "caption": "Kallukku keezhe irukku, thooki veliya podu.",
+    "tamil": "கல்லுக்கு கீழே இருக்கு, தூக்கி வெளிய போடு.",
+    "mood": "normal",
+    "effect": ""
+   },
+   {
+    "speaker": "Arun",
+    "caption": "Aaha, petthi irukku paaru inga!",
+    "tamil": "ஆஹா, பெட்டி இருக்கு பாரு இங்கு!",
+    "mood": "surprised",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Thiranthu paaru, enna irukku athula?",
+    "tamil": "திறந்து பாரு, என்ன இருக்கு அதுல?",
+    "mood": "normal",
+    "effect": ""
+   },
+   {
+    "speaker": "Arun",
+    "caption": "Ayyo, ithu enna padam kaattuthu!",
+    "tamil": "ஐயோ, இது என்ன படம் காட்டுது!",
+    "mood": "scared",
+    "effect": ""
+   }
+  ],
+  "episode": 6
  }
 ]
