@@ -292,5 +292,55 @@
    }
   ],
   "episode": 7
+ },
+ {
+  "title": "Sim Illadha Phone",
+  "summary": "Meera and Arun are shocked when their grandfather's old SIM-less phone rings loudly in an empty room.",
+  "lines": [
+   {
+    "speaker": "Arun",
+    "caption": "Sim illadha phone epdi da ring adikkudhu?",
+    "tamil": "சிம் இல்லாத போன் எப்படிடா ரிங் அடிக்குது?",
+    "mood": "surprised",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Aiyyayo, indha pazhaya thada kettu sethu poda!",
+    "tamil": "ஐய்யயோ, இந்த பழைய தடா கெட்டு செத்து போடா!",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Voice",
+    "caption": "Ponnungalaiye enna marandhutingala?",
+    "tamil": "பொண்ணுங்களே என்னை மறந்துட்டீங்களா?",
+    "mood": "normal",
+    "effect": ""
+   },
+   {
+    "speaker": "Arun",
+    "caption": "Yaruda adhu, olaradha!",
+    "tamil": "யாருடா அது, உளறாத!",
+    "mood": "surprised",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Thiruppi adikkudhu paaru!",
+    "tamil": "திருப்பி அடிக்குது பாரு!",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Voice",
+    "caption": "Naan unga thaatha veetu kuthira!",
+    "tamil": "நான் உங்க தாத்தா வீட்டு குதிரை!",
+    "mood": "normal",
+    "effect": ""
+   }
+  ],
+  "episode": 1,
+  "series": "comedy"
  }
 ]
