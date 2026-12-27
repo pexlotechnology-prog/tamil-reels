@@ -250,5 +250,47 @@
    }
   ],
   "episode": 6
+ },
+ {
+  "title": "Episode 7: The Heavy Lock",
+  "summary": "Meera answers the ringing phone to ask how to open the dusty box, and the Voice gives a shocking condition.",
+  "lines": [
+   {
+    "speaker": "Meera",
+    "caption": "Hey, box vandiruchu! Indha lock-a eppadi thirakkardhu?",
+    "tamil": "ஹே, பெட்டி வந்துருச்சு! இந்த லாக்க எப்படி திறக்கardhu?",
+    "mood": "surprised",
+    "effect": ""
+   },
+   {
+    "speaker": "Voice",
+    "caption": "Adhu lock illa, ungalukku oru sothanai!",
+    "tamil": "அது லாக் இல்ல, உங்களுக்கு ஒரு சோதனை!",
+    "mood": "normal",
+    "effect": ""
+   },
+   {
+    "speaker": "Arun",
+    "caption": "Ayyo, sothanai-na enna saami?",
+    "tamil": "ஐயோ, சோதனைனா என்ன சாமி?",
+    "mood": "scared",
+    "effect": ""
+   },
+   {
+    "speaker": "Voice",
+    "caption": "Moonu naalkul antha pazhaya sandhukku ponganum.",
+    "tamil": "மூணு நாளுக்குள் அந்த பழைய சந்துக்கு போகணும்.",
+    "mood": "normal",
+    "effect": ""
+   },
+   {
+    "speaker": "Meera",
+    "caption": "Aiyayo, indha sandhu kathai enge poi mudiyum?",
+    "tamil": "ஐய்யயோ, இந்த சந்து கதை எங்கே போய் முடியும்?",
+    "mood": "scared",
+    "effect": "door"
+   }
+  ],
+  "episode": 7
  }
 ]
